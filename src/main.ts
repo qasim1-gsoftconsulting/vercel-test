@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module.js';
 
 import { ExpressAdapter } from '@nestjs/platform-express';
-import express from 'express';
+import express, {Request,Response} from 'express';
 
 const server = express();
 let cached: express.Express;
@@ -26,7 +26,7 @@ async function bootstrap() {
   return cached;
 }
  
-export default async (req, res) => {
+export default async (req:Request, res:Response) => {
   const app = await bootstrap();
   app(req, res);
 };
