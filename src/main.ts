@@ -1,10 +1,32 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module.js';
 
+import { ExpressAdapter } from '@nestjs/platform-express';
+import express from 'express';
+
+const server = express();
+let cached: express.Express;
+
+// async function bootstrap() {
+//   const app = await NestFactory.create(AppModule, {
+//     instrument: ObserveInstrument,
+//   });
+//   await app.listen(process.env.PORT ?? 3000);
+// }
+// await bootstrap();
+
+
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    instrument: ObserveInstrument,
-  });
-  await app.listen(process.env.PORT ?? 3000);
+  if (!cached) {
+    const app = await NestFactory.create(AppModule, new ExpressAdapter(server));
+    app.enableCors();
+    await app.init();
+    cached = server;
+  }
+  return cached;
 }
-await bootstrap();
+ 
+export default async (req, res) => {
+  const app = await bootstrap();
+  app(req, res);
+};
